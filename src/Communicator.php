@@ -38,6 +38,22 @@ class Communicator
     protected $_queryF;
     protected $_refreshEndpointInterval;
 
+    private $pushConnection;
+
+    /** Opt in to a persistent synchronous TARS v1 TCP connection. */
+    public function setPushCallback($callback)
+    {
+        if ($callback !== null && (!is_callable($callback) || $this->_iVersion != 1 || $this->_socketMode != 1)) {
+            throw new \InvalidArgumentException('Push requires a callable and TARS v1 socket mode');
+        }
+        $this->pushConnection = $callback === null ? null : new PushConnection($callback);
+    }
+
+    public function pollPush($timeoutMs = 1000)
+    {
+        return $this->pushConnection && $this->pushConnection->poll($timeoutMs);
+    }
+
     public function __construct(CommunicatorConfig $config)
     {
         $this->_moduleName = $config->getModuleName();
@@ -98,7 +114,12 @@ class Communicator
         try {
             $requestBuf = $requestPacket->encode();
             $responseBuf = '';
-            if ($bTcp) {
+            if ($this->pushConnection) {
+                if (!$bTcp || $requestPacket->_iVersion != 1 || $requestPacket->_iRequestId <= 0 || $requestPacket->_cPacketType != 0) {
+                    throw new \InvalidArgumentException('Expected a normal TARS v1 TCP request');
+                }
+                $responseBuf = $this->pushConnection->invoke($ip, $port, $requestBuf, $requestPacket->_iRequestId, $timeout);
+            } elseif ($bTcp) {
                 switch ($this->_socketMode) {
                     // 单纯的socket
                     case 1:{

@@ -387,7 +387,8 @@ class TUPAPIWrapper
             } else {
                 $result = \TUPAPI::getString($name, $sBuffer, false, $iVersion);
             }
-            if ($result < 0) {
+            // Empty strings and negative numeric strings are valid RPC outputs.
+            if (is_int($result) && $result < 0) {
                 throw new \Exception(Code::getErrMsg(Code::TARS_GET_STRING_FAILED), Code::TARS_GET_STRING_FAILED);
             }
 
