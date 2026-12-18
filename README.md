@@ -101,3 +101,7 @@ Changelog
 ### v0.3.0(2019-07-30)
 
 -Services that support calling protobuf
+
+## TARS v1 Push Callback
+
+With TARS v1 and socket mode 1, register `$proxy->tarsSetPushCallback($callback)` for bytes or `$proxy->tarsSetTypedPushCallback(PushNotice::class, $callback)` for generated values. This enables a persistent TCP connection. While idle call `$proxy->tarsPollPush(1000)` with a positive timeout in milliseconds. Avoid recursive calls on this connection. Pass null to tarsSetPushCallback to unsubscribe. Run `php tests/push_connection.php` with pcntl and phptars.

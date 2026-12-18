@@ -50,3 +50,7 @@ $config->setRouteInfo($routeInfo);
 ## Changelog
 ### v0.3.0(2019-07-30)
 - 支持调用protobuf的服务
+
+## TARS v1 Push Callback
+
+使用 TARS v1 和 socket 模式 1，在新代理上执行 `$proxy->tarsSetPushCallback($callback)` 接收字节，或者执行 `$proxy->tarsSetTypedPushCallback(PushNotice::class, $callback)` 接收生成的结构体。注册后使用同步 TCP 长连接。空闲时调用 `$proxy->tarsPollPush(1000)`，超时单位为毫秒。避免在回调里重入同一连接。向 tarsSetPushCallback 传入 null 注销。可使用带 pcntl 和 phptars 的 CLI 执行 `php tests/push_connection.php`。
